@@ -1,0 +1,30 @@
+<div hx-swap-oob="afterbegin:body">
+    <div class="position-fixed end-0 p-4" style="z-index: 1060; top: 90px;">
+        <div id="toast-{{ erro|slugify }}" class="toast show shadow-lg border-0 rounded-4" role="alert" aria-live="assertive" aria-atomic="true" style="background: white; min-width: 320px; border-left: 4px solid #dc3545 !important;">
+            <div class="d-flex p-3 align-items-start">
+                <div class="flex-shrink-0 text-danger">
+                    <i class="bi bi-x-circle-fill fs-4"></i>
+                </div>
+                <div class="flex-grow-1 ms-3">
+                    <h6 class="mb-1 fw-bold text-danger">Erro</h6>
+                    <p class="mb-0 text-secondary small lh-sm">{{ erro }}</p>
+                </div>
+                <button type="button" class="btn-close ms-2" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+        <script>
+            (function() {
+                var toastEl = document.getElementById('toast-{{ erro|slugify }}');
+                if (toastEl) {
+                    var toast = new bootstrap.Toast(toastEl, { delay: 6000 });
+                    toast.show();
+                    toastEl.addEventListener('hidden.bs.toast', function () {
+                        toastEl.parentElement.remove();
+                    });
+                }
+            })();
+        </script>
+    </div>
+</div>
+<!-- Clear the target container so inline error doesn't show -->
+<div class="d-none"></div>

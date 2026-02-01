@@ -1,0 +1,30 @@
+<!-- Update Chave Input (OOB) -->
+<input 
+    hx-swap-oob="true"
+    type="text" 
+    class="form-control border-start-0 ps-0 font-monospace" 
+    id="chave_acesso" 
+    name="chave_acesso" 
+    maxlength="50" 
+    minlength="44" 
+    placeholder="0000..." 
+    required
+    hx-get="{% url 'consultar_dados_nota' %}"
+    hx-trigger="keyup changed delay:1s"
+    hx-target="#dados-nota-container"
+    hx-swap="innerHTML"
+    hx-indicator="#loading-indicator"
+    value="{{ dados.chave_acesso|default:dados.chave }}">
+
+<!-- Update Dados Container (OOB) -->
+<div id="dados-nota-container" hx-swap-oob="true">
+    {% include 'core/partials/form_dados_nota.html' with dados=dados %}
+</div>
+
+<!-- Clear File Input (Optional, via simple script or just feedback) -->
+<div id="upload-feedback" hx-swap-oob="true">
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-1"></i> Dados extraídos com sucesso! Conferir abaixo.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+</div>

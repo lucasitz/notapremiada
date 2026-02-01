@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}Sorteios Realizados - Nota Premiada{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card shadow-lg border-0 rounded-lg mt-0 mb-5">
+            <div class="card-header bg-primary-custom text-white text-center py-4">
+                <h2 class="mb-0 text-white"><i class="fas fa-trophy me-2"></i>Sorteios e Resultados</h2>
+                <p class="mb-0 text-white-50">Confira os bilhetes premiados de cada concurso</p>
+            </div>
+            <div class="card-body p-4">
+                {% if sorteios %}
+                    {% for sorteio in sorteios %}
+                        <div class="card mb-4 border-0 shadow-sm">
+                            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h5 class="mb-0 text-primary-custom fw-bold">{{ sorteio.titulo }}</h5>
+                                    <small class="text-muted">
+                                        Data do Sorteio: {{ sorteio.data_sorteio|date:"d/m/Y" }} 
+                                        {% if sorteio.numero_concurso %}
+                                            | Concurso Federal: {{ sorteio.numero_concurso }}
+                                        {% endif %}
+                                        | Bilhetes: <span class="fw-bold">{{ sorteio.bilhetes.count }}</span>
+                                    </small>
+                                </div>
+                                <div>
+                                    {% if sorteio.realizado %}
+                                        <span class="badge bg-success">Realizado</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Aguardando</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                {% if sorteio.realizado %}
+                                    <h6 class="text-muted mb-3">Bilhetes Premiados:</h6>
+                                    <div class="table-responsive">
+                                        <table class="table table-hover align-middle">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>Prêmio</th>
+                                                    <th>Bilhete Sorteado</th>
+                                                    <th>Ganhador</th>
+                                                    <th>Semente</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for item in sorteio.results_display %}
+                                                    <tr class="{% if item.winner %}table-success{% endif %}">
+                                                        <td class="fw-bold text-center" style="width: 100px;">
+                                                            {{ item.rank }}º
+                                                            {% if item.rank == 1 %}<i class="fas fa-crown text-warning ms-1"></i>{% endif %}
+                                                        </td>
+                                                        <td class="fs-5 fw-bold font-monospace text-primary">
+                                                            {{ item.number }}
+                                                        </td>
+                                                        <td>
+                                                            {% if item.winner %}
+                                                                <div class="d-flex align-items-center">
+                                                                    <div class="avatar-circle bg-primary-50 text-primary fw-bold me-2" style="width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                                                        {{ item.winner.nota_fiscal.participante.first_name|first|upper }}
+                                                                    </div>
+                                                                    <div>
+                                                                        {{ item.winner.nota_fiscal.participante.first_name }} 
+                                                                        {{ item.winner.nota_fiscal.participante.last_name|default:"" }}
+                                                                        <br>
+                                                                        <small class="text-muted">CPF: ***.{{ item.winner.nota_fiscal.participante.cpf|slice:"-3:" }} (final)</small>
+                                                                    </div>
+                                                                </div>
+                                                            {% else %}
+                                                                <span class="text-muted fst-italic">Não houve bilhetes com este número.</span>
+                                                            {% endif %}
+                                                        </td>
+                                                        <td>
+                                                            {% if item.seed %}
+                                                                <code class="text-muted small">{{ item.seed }}</code>
+                                                            {% else %}
+                                                                <span class="text-muted small">N = (S * M) + 1</span>
+                                                            {% endif %}
+                                                        </td>
+                                                    </tr>
+                                                {% empty %}
+                                                    <tr>
+                                                        <td colspan="4" class="text-center text-muted">
+                                                            Nenhum ganhador identificado (Verifique se houve bilhetes participantes ou se a apuração foi realizada novamente).
+                                                        </td>
+                                                    </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    
+                                    {% if sorteio.premio_1 %}
+                                    <div class="mt-3 p-3 bg-light rounded text-center">
+                                        <small class="text-muted d-block mb-2">Números da Federal utilizados (Sementes):</small>
+                                        <div class="d-flex justify-content-center gap-3 font-monospace">
+                                            <span class="badge bg-white text-dark border">{{ sorteio.premio_1 }}</span>
+                                            <span class="badge bg-white text-dark border">{{ sorteio.premio_2 }}</span>
+                                            <span class="badge bg-white text-dark border">{{ sorteio.premio_3 }}</span>
+                                            <span class="badge bg-white text-dark border">{{ sorteio.premio_4 }}</span>
+                                            <span class="badge bg-white text-dark border">{{ sorteio.premio_5 }}</span>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+
+                                {% else %}
+                                    <div class="text-center py-4 text-muted">
+                                        <i class="fas fa-clock fs-1 mb-3 text-secondary opacity-25"></i>
+                                        <p>O sorteio ainda não foi realizado. Aguarde a data de apuração.</p>
+                                        <p class="small">Período de participação: {{ sorteio.periodo_inicio|date:"d/m" }} a {{ sorteio.periodo_fim|date:"d/m/Y" }}</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-inbox fs-1 text-muted mb-3 opacity-25"></i>
+                        <h4 class="text-muted">Nenhum sorteio encontrado.</h4>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-light text-center py-4">
+                 <a href="{% url 'metodologia' %}" class="btn btn-outline-primary"><i class="fas fa-info-circle me-1"></i> Entenda a Metodologia</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

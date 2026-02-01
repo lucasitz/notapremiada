@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}Metodologia do Sorteio - Nota Premiada{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card shadow-lg border-0 rounded-lg mt-0 mb-5">
+            <div class="card-header bg-primary-custom text-white text-center py-4">
+                <h2 class="mb-0 text-white"><i class="fas fa-calculator me-2"></i>Metodologia do Sorteio</h2>
+                <p class="mb-0 text-white-50">Entenda como os ganhadores são definidos com base na Loteria Federal</p>
+            </div>
+            <div class="card-body p-5">
+                
+                <section class="mb-5">
+                    <h3 class="text-primary border-bottom pb-2 mb-4">1. Introdução</h3>
+                    <p class="lead text-muted">
+                        Para garantir total transparência e imparcialidade, a Nota Premiada utiliza uma fórmula matemática pública baseada nos resultados da <strong>Loteria Federal</strong> para definir os bilhetes premiados. A metodologia segue rigorosamente as regras estabelecidas, garantindo que todos os participantes tenham chances iguais.
+                    </p>
+                </section>
+
+                <section class="mb-5">
+                    <h3 class="text-primary border-bottom pb-2 mb-4">2. Definição da Semente (S)</h3>
+                    <p>
+                        A parte principal do sorteio é a definição da "Semente" (S), um número decimal único gerado a partir dos 5 prêmios do concurso da Loteria Federal utilizado como referência.
+                    </p>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-1"></i>
+                        A semente é formada combinando os dígitos dos prêmios de forma intercalada (transposição de colunas).
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Exemplo de Sorteio da Loteria Federal:</h5>
+                            <table class="table table-bordered table-sm text-center">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Prêmio</th>
+                                        <th>Número</th>
+                                        <th>Colunas (Exemplo)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>1º</td><td class="fw-bold">64182</td><td><span class="text-danger">6</span> <span class="text-success">4</span> <span class="text-primary">1</span> 8 2</td></tr>
+                                    <tr><td>2º</td><td class="fw-bold">92044</td><td><span class="text-danger">9</span> <span class="text-success">2</span> <span class="text-primary">0</span> 4 4</td></tr>
+                                    <tr><td>3º</td><td class="fw-bold">04144</td><td><span class="text-danger">0</span> <span class="text-success">4</span> <span class="text-primary">1</span> 4 4</td></tr>
+                                    <tr><td>4º</td><td class="fw-bold">94447</td><td><span class="text-danger">9</span> <span class="text-success">4</span> <span class="text-primary">4</span> 4 7</td></tr>
+                                    <tr><td>5º</td><td class="fw-bold">24895</td><td><span class="text-danger">2</span> <span class="text-success">4</span> <span class="text-primary">8</span> 9 5</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Construção da Semente 1:</h5>
+                            <p>Pegamos a 1ª coluna vertical, depois a 2ª, e assim por diante.</p>
+                            <p class="font-monospace bg-light p-2 rounded">
+                                Coluna 1: <span class="text-danger">69092</span><br>
+                                Coluna 2: <span class="text-success">42444</span><br>
+                                Coluna 3: <span class="text-primary">10148</span><br>
+                                ...
+                            </p>
+                            <p>
+                                <strong>Semente Resultante (S):</strong><br>
+                                <span class="h5 text-break">0.6909242444101488444924475</span>
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="mb-5">
+                    <h3 class="text-primary border-bottom pb-2 mb-4">3. A Fórmula do Vencedor</h3>
+                    <p>
+                        Com a semente (S) definida e o número total de bilhetes participantes (M), utilizamos a seguinte fórmula para encontrar o bilhete premiado (N):
+                    </p>
+                    
+                    <div class="card bg-light border-primary mb-3">
+                        <div class="card-body text-center">
+                            <h2 class="display-6 font-monospace mb-0">N = (S * M) + 1</h2>
+                        </div>
+                    </div>
+
+                    <ul class="list-group list-group-flush mb-4">
+                        <li class="list-group-item bg-transparent"><strong>N:</strong> Número do bilhete sorteado (parte inteira).</li>
+                        <li class="list-group-item bg-transparent"><strong>S:</strong> Semente do sorteio (0.xxxx...).</li>
+                        <li class="list-group-item bg-transparent"><strong>M:</strong> Total de bilhetes participantes no sorteio.</li>
+                        <li class="list-group-item bg-transparent"><strong>+1:</strong> Ajuste matemático essencial. A multiplicação (S * M) gera um número entre 0 e (M-1). Somando 1, o intervalo passa a ser de 1 até M, garantindo que tanto o primeiro quanto o último bilhete tenham chances de ganhar.</li>
+                    </ul>
+
+                    <div class="alert alert-secondary border-0 bg-light-custom" role="alert">
+                        <i class="fas fa-lightbulb text-warning me-2"></i><strong>Por que o "+1"?</strong><br>
+                        Imagine 40 bilhetes.
+                        <ul>
+                            <li>Se a semente for mínima (0,000...), o resultado é 0. Com +1, vira o <strong>Bilhete 1</strong>.</li>
+                            <li>Se a semente for máxima (0,999...), o resultado é 39,99... (parte inteira 39). Com +1, vira o <strong>Bilhete 40</strong>.</li>
+                        </ul>
+                        Isso garante cobertura total e justa de todos os bilhetes.
+                    </div>
+
+                    <h5>Exemplo Prático:</h5>
+                    <p>Suponha que temos <strong>243.487</strong> bilhetes concorrendo (M).</p>
+                    <p class="font-monospace bg-dark text-white p-3 rounded">
+                        N = (0.6909242444101488444924475 * 243487) + 1<br>
+                        N = 168231.07... + 1<br>
+                        N = 168232.07...<br>
+                        <strong>N (Inteiro) = 168.232</strong>
+                    </p>
+                    <div class="alert alert-success mt-3">
+                        <i class="fas fa-check-circle me-1"></i>
+                        O ganhador do 1º prêmio é o portador do bilhete número <strong>168.232</strong>.
+                    </div>
+                </section>
+
+                <section>
+                    <h3 class="text-primary border-bottom pb-2 mb-4">4. Múltiplos Ganhadores</h3>
+                    <p>
+                        Para definir o 2º, 3º, 4º e 5º ganhadores, o processo de "transposição" das colunas é rotacionado. 
+                    </p>
+                    <ul>
+                        <li><strong>1º Sorteio:</strong> Começa da Coluna 1.</li>
+                        <li><strong>2º Sorteio:</strong> Começa da Coluna 2 (Col2, Col3, Col4, Col5, Col1).</li>
+                        <li><strong>3º Sorteio:</strong> Começa da Coluna 3, e assim por diante.</li>
+                    </ul>
+                    <p>Isso garante que cada prêmio seja independente e igualmente aleatório.</p>
+                </section>
+
+            </div>
+            <div class="card-footer bg-light text-center py-4">
+                <a href="{% url 'index' %}" class="btn btn-outline-primary"><i class="fas fa-arrow-left me-1"></i> Voltar para o Início</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

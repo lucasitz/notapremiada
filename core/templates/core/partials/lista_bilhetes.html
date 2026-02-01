@@ -1,0 +1,46 @@
+{% if bilhetes %}
+    <div class="row g-3">
+        {% for bilhete in bilhetes %}
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+            <div class="h-100 p-3 border rounded-3 bg-white hover-scale d-flex flex-column justify-content-between position-relative overflow-hidden">
+                 <!-- Decorative stripe -->
+                 <div class="position-absolute top-0 start-0 bottom-0 bg-primary-custom" style="width: 3px;"></div>
+                 
+                <div class="d-flex align-items-center gap-3 mb-3 ps-2">
+                     <div class="bg-primary-subtle text-primary rounded-3 p-2 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 42px; height: 42px;">
+                        <i class="bi bi-ticket-perforated fs-5"></i>
+                    </div>
+                    <div class="overflow-hidden">
+                        <small class="text-secondary text-uppercase fw-bold opacity-75 d-block" style="font-size: 0.65rem; letter-spacing: 0.5px;">Nº da Sorte</small>
+                        <h6 class="mb-0 fw-bold text-primary-custom text-truncate" style="font-size: 1.1rem;">
+                            {{ bilhete.numero_da_sorte }}
+                        </h6>
+                    </div>
+                </div>
+                
+                 <div class="d-flex align-items-center justify-content-between border-top pt-2 mt-auto ps-2">
+                    <div class="d-flex flex-column">
+                        <small class="text-muted" style="font-size: 0.65rem;">Sorteio</small>
+                        <span class="fw-medium text-dark" style="font-size: 0.75rem;">
+                            {{ bilhete.sorteio.data_sorteio|date:"d/m/Y" }}
+                        </span>
+                    </div>
+                     <small class="text-muted text-truncate ms-2" style="max-width: 90px; font-size: 0.7rem;" title="{{ bilhete.sorteio.titulo }}">
+                        {{ bilhete.sorteio.titulo }}
+                    </small>
+                 </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="text-center py-5">
+        <div class="mb-3 text-secondary opacity-25">
+            <i class="bi bi-ticket-perforated fs-1"></i>
+        </div>
+        <h6 class="text-secondary fw-normal">Nenhum bilhete encontrado nesta categoria.</h6>
+        {% if request.GET.filtro != 'passados' %}
+        <p class="text-muted small">Cadastre uma nota fiscal para gerar bilhetes!</p>
+        {% endif %}
+    </div>
+{% endif %}

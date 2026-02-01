@@ -1,0 +1,64 @@
+<div class="modal fade" id="notaModal" tabindex="-1" aria-hidden="true">
+    {% load humanize %}
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 1rem;">
+            <div class="modal-header bg-primary-custom text-white" style="border-top-left-radius: 1rem; border-top-right-radius: 1rem;">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-receipt-cutoff fs-5"></i>
+                    <h5 class="modal-title fw-bold text-white">Detalhes da Nota</h5>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="mb-4 text-center">
+                    <span class="badge bg-success-subtle text-success fs-2 fw-bold px-4 py-2 rounded-pill">
+                        R$ {{ nota.valor|intcomma }}
+                    </span>
+                    <div class="text-muted mt-2 small">Valor da Nota</div>
+                </div>
+
+                <div class="list-group list-group-flush rounded-3 border">
+                    <div class="list-group-item d-flex justify-content-between align-items-center py-3">
+                        <span class="text-secondary"><i class="bi bi-calendar3 me-2"></i>Data de Emissão</span>
+                        <span class="fw-semibold">{{ nota.data_emissao|date:"d/m/Y" }}</span>
+                    </div>
+                    <div class="list-group-item py-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="text-secondary"><i class="bi bi-key me-2"></i>Chave de Acesso</span>
+                            <button class="btn btn-sm btn-link text-decoration-none p-0" onclick="navigator.clipboard.writeText('{{ nota.chave_acesso }}')">
+                                <i class="bi bi-clipboard"></i> Copiar
+                            </button>
+                        </div>
+                        <div class="bg-light p-2 rounded text-break font-monospace small border">
+                            {{ nota.chave_acesso }}
+                        </div>
+                    </div>
+                    <div class="list-group-item py-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-secondary"><i class="bi bi-ticket-detailed me-2"></i>Bilhetes Gerados</span>
+                            <span class="badge bg-primary rounded-pill">{{ nota.bilhetes.count }}</span>
+                        </div>
+                        {% if nota.bilhetes.exists %}
+                        <div class="d-flex flex-wrap gap-2 mt-2">
+                            {% for bilhete in nota.bilhetes.all %}
+                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle">{{ bilhete.numero_da_sorte }}</span>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <small class="text-warning d-block mt-1">Nenhum bilhete gerado para esta nota.</small>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="text-center mt-4">
+                    <small class="text-muted">Cadastrada em {{ nota.created_at|date:"d/m/Y H:i" }}</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Ativa o modal assim que o HTML for inserido
+    new bootstrap.Modal(document.getElementById('notaModal')).show();
+</script>

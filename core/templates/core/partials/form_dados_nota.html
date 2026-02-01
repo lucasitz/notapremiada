@@ -1,0 +1,52 @@
+<div class="row mb-3 fade-in">
+    <div class="col-6">
+        <label for="valor" class="form-label text-secondary fw-medium small text-uppercase ls-1">Valor (R$)</label>
+        <div class="input-group input-group-lg shadow-sm">
+            <span class="input-group-text bg-white border-end-0 text-success"><i class="bi bi-currency-dollar"></i></span>
+            <input type="number" 
+                   class="form-control border-start-0 ps-0 fw-bold text-success" 
+                   id="valor" 
+                   name="valor" 
+                   step="0.01" 
+                   min="0" 
+                   placeholder="0,00" 
+                   required
+                   value="{{ dados.valor|stringformat:'.2f'|default:'' }}"
+                   {% if dados.valor %}readonly{% endif %}>
+            {% if dados.valor %}
+            <span class="input-group-text bg-light text-muted" title="Preenchimento Automático"><i class="bi bi-lock-fill"></i></span>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-6">
+        <label for="data_emissao" class="form-label text-secondary fw-medium small text-uppercase ls-1">Emissão</label>
+        <div class="input-group input-group-lg shadow-sm">
+             <span class="input-group-text bg-white border-end-0 text-primary"><i class="bi bi-calendar-event"></i></span>
+             <input type="date" 
+                   class="form-control border-start-0 ps-0" 
+                   id="data_emissao" 
+                   name="data_emissao" 
+                   required
+                   value="{{ dados.data_emissao|date:'Y-m-d'|default:'' }}"
+                   {% if dados.data_emissao %}readonly{% endif %}>
+             {% if dados.data_emissao %}
+             <span class="input-group-text bg-light text-muted" title="Preenchimento Automático"><i class="bi bi-lock-fill"></i></span>
+             {% endif %}
+        </div>
+    </div>
+    {% if error %}
+    <div class="col-12 mt-2">
+        <div class="text-danger small"><i class="bi bi-exclamation-circle me-1"></i>{{ error }} (Preencha manualmente)</div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .fade-in {
+        animation: fadeIn 0.5s ease-in;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
