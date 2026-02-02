@@ -1,3 +1,6 @@
+import uuid
+from django.shortcuts import HttpResponse
+from django.contrib import messages
 from datetime import date
 from datetime import date
 from django.shortcuts import render, redirect, get_object_or_404
@@ -199,3 +202,65 @@ def register(request):
     else:
         form = ContribuinteCreationForm()
     return render(request, 'registration/register.html', {'form': form})
+
+@login_required
+def edit_profile(request):
+    from .forms import ContribuinteChangeForm
+    from django.contrib import messages
+    
+    if request.method == 'POST':
+        form = ContribuinteChangeForm(request.POST, instance=request.user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Seus dados foram atualizados com sucesso!')
+            return redirect('edit_profile')
+    else:
+        form = ContribuinteChangeForm(instance=request.user)
+        
+    return render(request, 'registration/edit_profile.html', {'form': form})
+
+@login_required
+@require_http_methods(["DELETE", "POST"])
+def delete_nota(request, pk):
+    nota = get_object_or_404(NotaFiscal, pk=pk, participante=request.user)
+    try:
+        nota.delete()
+        # Returns empty 200 OK to trigger htmx remove or refresh of list
+        # If calling from list: remove row. If from simple request: redirect.
+        if request.headers.get('HX-Request'):
+             # If HTMX, we might want to return a snippet or event.
+             # Easiest is to send an event to refresh the list, or just return empty if validation passed.
+             # Let's return a success message or better yet, the updated list if possible, or trigger a refresh.
+             # For simpler UI flow, let's assume the user deleted it from the list or detail modal.
+             # messages.success(request, 'Nota removida com sucesso.') -> Don't use standard messages if we want immediate OOB, or use it and render it manually.
+             
+             ctx = {
+                 'message': 'Nota removida com sucesso.',
+                 'message_tags': 'success',
+                 'toast_id': f"toast-{uuid.uuid4()}"
+             }
+             # Mocking a message object to reuse template
+             class MockMessage:
+                 tags = 'success'
+                 def __str__(self): return 'Nota removida com sucesso.'
+             
+             ctx['message'] = MockMessage()
+             
+             response = render(request, 'core/partials/toast_message.html', ctx)
+             # We need to set hx-swap-oob on the outer element of the rendered replacement.
+             # But standard OOB replaces. To append, we might need a custom approach or just swap the whole container?
+             # Swapping whole container clears old toasts.
+             # Let's use hx-swap-oob="beforeend:#toast-container". 
+             # I'll modify the response content to add this attribute.
+             
+             content = response.content.decode('utf-8')
+             content = content.replace('class="toast', 'hx-swap-oob="beforeend:#toast-container" class="toast')
+             response = HttpResponse(content)
+             
+             response['HX-Trigger'] = 'notaCadastrada'
+             return response 
+    except Exception as e:
+         messages.error(request, 'Erro ao remover nota.')
+         return HttpResponse(status=400)
+    
+    return redirect('index')

@@ -4,7 +4,8 @@
 {% block content %}
 <div class="row g-4">
     <!-- Seção de Cadastro -->
-    <div class="col-md-6">
+    <!-- Seção de Cadastro (Full Width) -->
+    <div class="col-12">
         <div class="card card-custom h-100">
             <div class="card-header-custom">
                 <div class="d-flex align-items-center gap-3">
@@ -21,76 +22,83 @@
                 <form hx-post="{% url 'cadastro_nota' %}" hx-target="#resultado-cadastro" hx-swap="innerHTML" enctype="multipart/form-data">
                     {% csrf_token %}
                     
-                    <!-- Upload PDF Area -->
-                    <div class="mb-4 position-relative">
-                        <div class="p-4 bg-light bg-opacity-50 rounded-4 border-2 border-dashed border-primary-subtle text-center hover-shadow transition-all" 
-                             style="border-style: dashed; cursor: pointer; transition: all 0.3s ease;">
-                            
-                            <label for="arquivo_pdf" class="stretched-link cursor-pointer d-block">
-                                <div class="mb-3">
-                                    <div class="d-inline-flex align-items-center justify-content-center bg-white p-3 rounded-circle shadow-md">
-                                        <i class="bi bi-cloud-arrow-up fs-1 text-primary-custom"></i>
+                    <div class="row g-4">
+                        <!-- Left Column: Upload -->
+                        <div class="col-md-5 border-end border-light-subtle">
+                             <div class="h-100 d-flex flex-column justify-content-center">
+                                <div class="mb-3 position-relative">
+                                    <div class="p-5 bg-light bg-opacity-50 rounded-4 border-2 border-dashed border-primary-subtle text-center hover-shadow transition-all" 
+                                        style="border-style: dashed; cursor: pointer; transition: all 0.3s ease;">
+                                        
+                                        <label for="arquivo_pdf" class="stretched-link cursor-pointer d-block">
+                                            <div class="mb-3">
+                                                <div class="d-inline-flex align-items-center justify-content-center bg-white p-3 rounded-circle shadow-md">
+                                                    <i class="bi bi-cloud-arrow-up fs-1 text-primary-custom"></i>
+                                                </div>
+                                            </div>
+                                            <h6 class="text-primary-custom fw-bold mb-1">Upload da NFSe</h6>
+                                            <p class="text-secondary small mb-0">Clique ou arraste seu arquivo PDF aqui</p>
+                                        </label>
+
+                                        <input class="d-none" type="file" id="arquivo_pdf" name="arquivo_pdf" accept="application/pdf"
+                                            hx-post="{% url 'processar_upload_pdf' %}" 
+                                            hx-encoding="multipart/form-data" 
+                                            hx-target="#upload-feedback" 
+                                            hx-indicator="#loading-pdf">
+                                    </div>
+                                    
+                                    <div id="loading-pdf" class="htmx-indicator position-absolute top-50 start-50 translate-middle badge bg-white text-primary shadow-sm py-2 px-3 rounded-pill border">
+                                        <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                                        Processando...
                                     </div>
                                 </div>
-                                <h6 class="text-primary-custom fw-bold mb-1">Upload da NFSe</h6>
-                                <p class="text-secondary small mb-0">Clique ou arraste seu arquivo PDF aqui</p>
-                            </label>
-
-                            <input class="d-none" type="file" id="arquivo_pdf" name="arquivo_pdf" accept="application/pdf"
-                                   hx-post="{% url 'processar_upload_pdf' %}" 
-                                   hx-encoding="multipart/form-data" 
-                                   hx-target="#upload-feedback" 
-                                   hx-indicator="#loading-pdf">
-                        </div>
-                        
-                        <!-- Loading State Overlay -->
-                        <div id="loading-pdf" class="htmx-indicator position-absolute top-50 start-50 translate-middle badge bg-white text-primary shadow-sm py-2 px-3 rounded-pill border">
-                            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
-                            Processando...
-                        </div>
-                    </div>
-                    
-                    <div id="upload-feedback"></div>
-
-                    <div class="mb-4">
-                        <label for="chave_acesso" class="form-label text-secondary fw-medium small text-uppercase ls-1">Chave de Acesso (50 dígitos)</label>
-                        <div class="input-group input-group-lg shadow-sm">
-                            <span class="input-group-text bg-white border-end-0 text-primary"><i class="bi bi-key"></i></span>
-                            <input type="text" 
-                                   class="form-control border-start-0 ps-0 font-monospace" 
-                                   id="chave_acesso" 
-                                   name="chave_acesso" 
-                                   maxlength="50" 
-                                   minlength="44" 
-                                   placeholder="0000..." 
-                                   required
-                                   hx-get="{% url 'consultar_dados_nota' %}"
-                                   hx-trigger="keyup changed delay:1s"
-                                   hx-target="#dados-nota-container"
-                                   hx-swap="innerHTML"
-                                   hx-indicator="#loading-indicator">
-                        </div>
-                        <div class="d-flex justify-content-between">
-                            <div class="form-text">Digite a chave para buscar os dados automaticamente.</div>
-                            <div id="loading-indicator" class="htmx-indicator spinner-border spinner-border-sm text-primary" role="status">
-                                <span class="visually-hidden">Carregando...</span>
+                                <div id="upload-feedback"></div>
                             </div>
                         </div>
-                    </div>
 
-                    <div id="dados-nota-container">
-                        {% include 'core/partials/form_dados_nota.html' %}
+                        <!-- Right Column: Manual Inputs -->
+                        <div class="col-md-7 ps-md-4">
+                             <div class="mb-4">
+                                <label for="chave_acesso" class="form-label text-secondary fw-medium small text-uppercase ls-1">Chave de Acesso (44 dígitos)</label>
+                                <div class="input-group input-group-lg shadow-sm">
+                                    <span class="input-group-text bg-white border-end-0 text-primary"><i class="bi bi-key"></i></span>
+                                    <input type="text" 
+                                        class="form-control border-start-0 ps-0 font-monospace" 
+                                        id="chave_acesso" 
+                                        name="chave_acesso" 
+                                        maxlength="50" 
+                                        minlength="44" 
+                                        placeholder="0000..." 
+                                        required
+                                        hx-get="{% url 'consultar_dados_nota' %}"
+                                        hx-trigger="keyup changed delay:1s"
+                                        hx-target="#dados-nota-container"
+                                        hx-swap="innerHTML"
+                                        hx-indicator="#loading-indicator">
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <div class="form-text">Digite a chave para buscar os dados automaticamente.</div>
+                                    <div id="loading-indicator" class="htmx-indicator spinner-border spinner-border-sm text-primary" role="status">
+                                        <span class="visually-hidden">Carregando...</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="dados-nota-container">
+                                {% include 'core/partials/form_dados_nota.html' %}
+                            </div>
+                            <button type="submit" class="btn btn-primary-custom w-100 py-3 mt-2">
+                                <i class="bi bi-search me-2"></i>Consultar e Registrar
+                            </button>
+                        </div>
                     </div>
-                    <button type="submit" class="btn btn-primary-custom w-100 py-3 mt-2">
-                        <i class="bi bi-search me-2"></i>Consultar e Registrar
-                    </button>
                 </form>
                 <div id="resultado-cadastro" class="mt-4"></div>
             </div>
         </div>
     </div>
     
-    <!-- Seção Minhas Notas -->
+    <!-- Seção Minhas Notas (Left Bottom) -->
     <div class="col-md-6">
         <div class="card card-custom h-100">
              <div class="card-header-custom">
@@ -114,8 +122,8 @@
         </div>
     </div>
 
-    <!-- Seção de Bilhetes (Full Width) -->
-    <div class="col-12">
+    <!-- Seção de Bilhetes (Right Bottom) -->
+    <div class="col-md-6">
         <div class="card card-custom h-100">
             <div class="card-header-custom d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <div class="d-flex align-items-center gap-3">
@@ -129,22 +137,22 @@
                 </div>
                 
                 <div class="btn-group shadow-sm rounded-3" role="group">
-                    <button type="button" class="btn btn-outline-custom active px-3" 
+                    <button type="button" class="btn btn-outline-custom active px-2" 
                             hx-get="{% url 'meus_bilhetes' %}?filtro=abertos" 
                             hx-target="#lista-bilhetes"
                             onclick="setActive(this)">
-                        <i class="bi bi-clock-history me-1"></i> Abertos
+                        <small>Abertos</small>
                     </button>
-                    <button type="button" class="btn btn-outline-custom px-3" 
+                    <button type="button" class="btn btn-outline-custom px-2" 
                             hx-get="{% url 'meus_bilhetes' %}?filtro=passados" 
                             hx-target="#lista-bilhetes"
                             onclick="setActive(this)">
-                        <i class="bi bi-check-all me-1"></i> Finalizados
+                         <small>Finalizados</small>
                     </button>
                 </div>
             </div>
             <div class="card-body p-4">
-                <div id="lista-bilhetes" class="h-100" hx-get="{% url 'meus_bilhetes' %}" hx-trigger="load">
+                <div id="lista-bilhetes" class="h-100" hx-get="{% url 'meus_bilhetes' %}" hx-trigger="load, notaCadastrada from:body">
                     <!-- Conteúdo carregado via HTMX -->
                     <div class="d-flex justify-content-center align-items-center py-5">
                         <div class="spinner-border text-primary-custom" role="status">

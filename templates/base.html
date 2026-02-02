@@ -43,6 +43,9 @@
                         <span class="fw-semibold text-dark">{{ user.first_name|default:user.username }}</span>
                     </div>
                     <div class="vr mx-1 opacity-25"></div>
+                    <a href="{% url 'edit_profile' %}" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-medium me-1">
+                        <i class="bi bi-person-gear me-1"></i> Meus Dados
+                    </a>
                     <form action="{% url 'logout' %}" method="post" class="d-inline">
                         {% csrf_token %}
                         <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-medium">
@@ -95,6 +98,9 @@
                         </div>
                     </div>
                     
+                    <a href="{% url 'edit_profile' %}" class="btn btn-outline-primary btn-sm rounded-pill px-4 py-2 fw-medium w-100 mb-2">
+                        <i class="bi bi-person-gear me-1"></i> Meus Dados
+                    </a>
                     <form action="{% url 'logout' %}" method="post" class="d-grid">
                         {% csrf_token %}
                         <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-4 py-2 fw-medium w-100">
@@ -126,43 +132,58 @@
     </footer>
 
     <!-- Global Toast Container -->
-    {% if messages %}
-    <div class="position-fixed end-0 p-4" style="z-index: 1050; top: 90px;">
-        {% for message in messages %}
-        <div class="toast show shadow-lg border-0 rounded-4 mb-3" role="alert" aria-live="assertive" aria-atomic="true" style="background: white; min-width: 320px; border-left: 4px solid {% if message.tags == 'error' %}#dc3545{% elif message.tags == 'success' %}#198754{% elif message.tags == 'warning' %}#ffc107{% else %}#0d6efd{% endif %} !important;">
-            <div class="d-flex p-3 align-items-start">
-                <div class="flex-shrink-0 {% if message.tags == 'error' %}text-danger{% elif message.tags == 'success' %}text-success{% elif message.tags == 'warning' %}text-warning{% else %}text-primary{% endif %}">
-                    {% if message.tags == 'error' %}
-                        <i class="bi bi-x-circle-fill fs-4"></i>
-                    {% elif message.tags == 'success' %}
-                        <i class="bi bi-check-circle-fill fs-4"></i>
-                    {% elif message.tags == 'warning' %}
-                        <i class="bi bi-exclamation-triangle-fill fs-4"></i>
-                    {% else %}
-                        <i class="bi bi-info-circle-fill fs-4"></i>
-                    {% endif %}
+    <!-- Global Toast Container -->
+    <div id="toast-container" class="position-fixed end-0 p-4" style="z-index: 1050; top: 90px;">
+        {% if messages %}
+            {% for message in messages %}
+            <div class="toast show shadow-lg border-0 rounded-4 mb-3" role="alert" aria-live="assertive" aria-atomic="true" style="background: white; min-width: 320px; border-left: 4px solid {% if message.tags == 'error' %}#dc3545{% elif message.tags == 'success' %}#198754{% elif message.tags == 'warning' %}#ffc107{% else %}#0d6efd{% endif %} !important;">
+                <div class="d-flex p-3 align-items-start">
+                    <div class="flex-shrink-0 {% if message.tags == 'error' %}text-danger{% elif message.tags == 'success' %}text-success{% elif message.tags == 'warning' %}text-warning{% else %}text-primary{% endif %}">
+                        {% if message.tags == 'error' %}
+                            <i class="bi bi-x-circle-fill fs-4"></i>
+                        {% elif message.tags == 'success' %}
+                            <i class="bi bi-check-circle-fill fs-4"></i>
+                        {% elif message.tags == 'warning' %}
+                            <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+                        {% else %}
+                            <i class="bi bi-info-circle-fill fs-4"></i>
+                        {% endif %}
+                    </div>
+                    <div class="flex-grow-1 ms-3">
+                        <h6 class="mb-1 fw-bold {% if message.tags == 'error' %}text-danger{% elif message.tags == 'success' %}text-success{% elif message.tags == 'warning' %}text-warning{% else %}text-primary{% endif %}">
+                            {% if message.tags == 'error' %}Erro{% elif message.tags == 'success' %}Sucesso{% elif message.tags == 'warning' %}Atenção{% else %}Informação{% endif %}
+                        </h6>
+                        <p class="mb-0 text-secondary small lh-sm">{{ message }}</p>
+                    </div>
+                    <button type="button" class="btn-close ms-2" data-bs-dismiss="toast" aria-label="Close"></button>
                 </div>
-                <div class="flex-grow-1 ms-3">
-                    <h6 class="mb-1 fw-bold {% if message.tags == 'error' %}text-danger{% elif message.tags == 'success' %}text-success{% elif message.tags == 'warning' %}text-warning{% else %}text-primary{% endif %}">
-                        {% if message.tags == 'error' %}Erro{% elif message.tags == 'success' %}Sucesso{% elif message.tags == 'warning' %}Atenção{% else %}Informação{% endif %}
-                    </h6>
-                    <p class="mb-0 text-secondary small lh-sm">{{ message }}</p>
-                </div>
-                <button type="button" class="btn-close ms-2" data-bs-dismiss="toast" aria-label="Close"></button>
             </div>
-        </div>
-        {% endfor %}
+            {% endfor %}
+        {% endif %}
     </div>
+    
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            var toastElList = [].slice.call(document.querySelectorAll('.toast'));
-            var toastList = toastElList.map(function (toastEl) {
-                return new bootstrap.Toast(toastEl, { delay: 6000 });
+            var showToasts = function() {
+                 // Select all toasts, even those with 'show' class
+                 var toastElList = [].slice.call(document.querySelectorAll('.toast'));
+                 toastElList.forEach(function(toastEl) {
+                     // Only initialize if not already initialized
+                     if (!bootstrap.Toast.getInstance(toastEl)) {
+                         var toast = new bootstrap.Toast(toastEl, { delay: 6000 });
+                         toast.show();
+                     }
+                 });
+            };
+            showToasts(); // Initial load
+
+            // Observe for new toasts added via HTMX
+            const observer = new MutationObserver((mutations) => {
+                showToasts();
             });
-            toastList.forEach(toast => toast.show());
+            observer.observe(document.getElementById('toast-container'), { childList: true, subtree: true });
         });
     </script>
-    {% endif %}
 
     <div id="modal-container"></div>
 

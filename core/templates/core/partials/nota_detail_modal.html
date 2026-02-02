@@ -50,8 +50,17 @@
                     </div>
                 </div>
                 
-                <div class="text-center mt-4">
+                <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
                     <small class="text-muted">Cadastrada em {{ nota.created_at|date:"d/m/Y H:i" }}</small>
+                    
+                    <button class="btn btn-outline-danger btn-sm rounded-pill px-3"
+                            hx-delete="{% url 'delete_nota' nota.pk %}"
+                            hx-confirm="Tem certeza que deseja apagar esta nota? Todos os bilhetes associados também serão removidos permanentemente."
+                            hx-target="body" 
+                            hx-swap="none"
+                            onclick="bootstrap.Modal.getInstance(document.getElementById('notaModal')).hide();">
+                        <i class="bi bi-trash me-1"></i> Apagar Nota
+                    </button>
                 </div>
             </div>
         </div>

@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load bootstrap5 %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card shadow-lg border-0 rounded-lg mt-0 mb-5">
+            <div class="card-body p-4 p-md-5">
+                <h3 class="card-title text-center mb-4 fw-bold" style="color: #2c3e50;">Meus Dados</h3>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <h5 class="text-primary-custom fw-semibold mb-3 border-bottom pb-2">Dados Pessoais</h5>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            {% bootstrap_field form.first_name %}
+                        </div>
+                        <div class="col-md-4">
+                            {% bootstrap_field form.last_name %}
+                        </div>
+                        <div class="col-md-4">
+                            {% bootstrap_field form.email %}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            {% bootstrap_field form.cpf_cnpj %}
+                        </div>
+                        <div class="col-md-6">
+                            {% bootstrap_field form.telefone %}
+                        </div>
+                    </div>
+
+                    <h5 class="text-primary-custom fw-semibold mb-3 mt-5 border-bottom pb-2">Endereço</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            {% bootstrap_field form.endereco %}
+                        </div>
+                        <div class="col-md-2">
+                            {% bootstrap_field form.numero %}
+                        </div>
+                        <div class="col-md-4">
+                            {% bootstrap_field form.bairro %}
+                        </div>
+                        
+                        <div class="col-md-8">
+                            {% bootstrap_field form.cidade %}
+                        </div>
+                        <div class="col-md-4">
+                            {% bootstrap_field form.estado %}
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 mt-5 col-md-6 mx-auto">
+                        <button type="submit" class="btn btn-primary-custom btn-lg fw-bold shadow-sm">
+                            Salvar Alterações
+                        </button>
+                         <a href="{% url 'index' %}" class="btn btn-outline-secondary btn-lg fw-bold shadow-sm">
+                            Cancelar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var cpfCnpjInput = document.getElementById('id_cpf_cnpj');
+        var telefoneInput = document.getElementById('id_telefone');
+
+        if (cpfCnpjInput) {
+            cpfCnpjInput.addEventListener('input', function(e) {
+                var value = e.target.value.replace(/\D/g, '');
+                if (value.length > 14) value = value.slice(0, 14);
+                
+                if (value.length <= 11) {
+                    // CPF Mask
+                    value = value.replace(/(\d{3})(\d)/, '$1.$2');
+                    value = value.replace(/(\d{3})(\d)/, '$1.$2');
+                    value = value.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+                } else {
+                    // CNPJ Mask
+                    value = value.replace(/^(\d{2})(\d)/, '$1.$2');
+                    value = value.replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3');
+                    value = value.replace(/\.(\d{3})(\d)/, '.$1/$2');
+                    value = value.replace(/(\d{4})(\d)/, '$1-$2');
+                }
+                e.target.value = value;
+            });
+        }
+        
+        if (telefoneInput) {
+             telefoneInput.addEventListener('input', function(e) {
+                var value = e.target.value.replace(/\D/g, '');
+                if (value.length > 11) value = value.slice(0, 11);
+
+                if (value.length > 10) {
+                     // Celular Mask
+                    value = value.replace(/^(\d{2})(\d)/, '($1) $2');
+                    value = value.replace(/(\d{5})(\d)/, '$1-$2');
+                } else {
+                    // Telefone Fixo Mask
+                    value = value.replace(/^(\d{2})(\d)/, '($1) $2');
+                    value = value.replace(/(\d{4})(\d)/, '$1-$2');
+                }
+
+                e.target.value = value;
+            });
+        }
+    });
+</script>
+{% endblock %}

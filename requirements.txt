@@ -1,3 +1,5 @@
 django
 django-htmx
 django-bootstrap-v5
+requests
+pypdf
